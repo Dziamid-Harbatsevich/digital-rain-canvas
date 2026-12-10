@@ -1,0 +1,397 @@
+/* ==========================================================================
+   1. Custom Properties (Theme & Layout)
+   ========================================================================== */
+:root {
+  --bg-color: #000000;
+  --text-color: #f5f5f5;
+  --text-muted: rgba(255, 255, 255, 0.6);
+  --accent-color: #3b82f6;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   2. Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+}
+
+/* ==========================================================================
+   3. Full-Bleed Canvas & Floating HUD Shell
+   ========================================================================== */
+body {
+  position: relative;
+  height: 100dvh;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+main > canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* Prevents mobile swipe-to-refresh or page bounce while dragging */
+}
+
+main > canvas:focus {
+  outline: none;
+}
+
+.static-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 6rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.static-fallback[hidden] {
+  display: none;
+}
+
+.fallback-hero-icon {
+  filter: drop-shadow(0 0 14px rgba(0, 255, 65, 0.25));
+}
+
+.fallback-pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  background: rgba(37, 99, 235, 0.12);
+  color: #93c5fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.fallback-quote {
+  max-width: 30rem;
+  color: var(--text-color);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.fallback-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.static-fallback .enable-rain-cta {
+  margin-top: 0.35rem;
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 6px;
+  padding: 0.55rem 1.15rem;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(220, 38, 38, 0.2);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.static-fallback .enable-rain-cta:hover {
+  color: #ffffff;
+  background: rgba(220, 38, 38, 0.32);
+  border-color: rgba(248, 113, 113, 0.75);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
+}
+
+header,
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none; /* Lets mouse/touch events pass through empty areas to the canvas */
+}
+
+header > *,
+footer > * {
+  pointer-events: auto; /* Re-enables clicks on buttons, links, and controls */
+}
+
+/* ==========================================================================
+   4. Header & Navigation
+   ========================================================================== */
+header {
+  top: 0;
+  padding: max(1rem, env(safe-area-inset-top))
+           max(1.5rem, env(safe-area-inset-right))
+           1rem
+           max(1.5rem, env(safe-area-inset-left));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+header nav ul,
+footer nav ul {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  list-style: none;
+}
+
+header nav a,
+header nav button,
+footer nav a,
+footer nav button {
+  color: var(--text-muted);
+  text-decoration: none;
+  font: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+header nav a,
+header nav button {
+  font-size: 0.9rem;
+}
+
+header nav a:hover,
+header nav button:hover,
+header nav button[aria-expanded="true"],
+footer nav a:hover,
+footer nav button:hover,
+footer nav button[aria-expanded="true"] {
+  color: var(--text-color);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   5. Footer
+   ========================================================================== */
+footer {
+  bottom: 0;
+  padding: 0.75rem
+           max(1.5rem, env(safe-area-inset-right))
+           max(0.75rem, env(safe-area-inset-bottom))
+           max(1.5rem, env(safe-area-inset-left));
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.footer-meta {
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.footer-meta a {
+  color: var(--text-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  transition: color 0.15s ease, border-color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.footer-meta a:hover,
+.footer-meta a:focus-visible {
+  color: var(--accent-color);
+  border-bottom-color: currentColor;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent-color) 45%, transparent);
+  outline: none;
+}
+
+.footer-meta a:focus-visible {
+  outline: 1px solid var(--accent-color);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   6. Interactive HUD Panels & Stats Readout
+   ========================================================================== */
+.hud-panel {
+  position: fixed;
+  top: 4.25rem;
+  right: 1.5rem;
+  z-index: 20;
+  width: 17rem;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+
+.hud-panel--bottom {
+  top: auto;
+  bottom: 3.5rem;
+}
+
+.hud-panel h2 {
+  font-size: 0.95rem;
+  margin-bottom: 0.6rem;
+}
+
+.hud-panel p {
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.hud-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+  color: var(--text-muted);
+}
+
+.hud-panel button {
+  color: var(--text-color);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 0.25rem 0.65rem;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-panel button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hud-panel > button[data-close-panel] {
+  margin-top: 0.35rem;
+  width: 100%;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.stats-hud {
+  position: fixed;
+  top: calc(3.5rem + env(safe-area-inset-top));
+  left: max(1.5rem, env(safe-area-inset-left));
+  z-index: 15;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  color: var(--text-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   7. Mobile Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.5rem;
+  }
+
+  header nav {
+    width: 100%;
+  }
+
+  header nav ul {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  header nav button {
+    padding: 0.4rem 0.65rem;
+  }
+
+  .stats-hud {
+    top: calc(5.25rem + env(safe-area-inset-top));
+    left: 1rem;
+  }
+
+  .hud-panel {
+    top: calc(6rem + env(safe-area-inset-top));
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
+
+  .hud-panel--bottom {
+    top: auto;
+    bottom: 4.5rem;
+  }
+
+  footer {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    font-size: 0.8rem;
+  }
+
+  .footer-meta {
+    font-size: 0.75rem;
+    text-align: center;
+  }
+}

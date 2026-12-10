@@ -1,0 +1,78 @@
+name: Publish Package to npm
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Sync version and update npm badge
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG_NAME#v}"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          node << 'EOF'
+          const fs = require("fs");
+          const ver = process.env.TAG_NAME.replace(/^v/, "");
+          const label = `V${ver}`;
+          const leftW = 46;
+          const rightW = Math.max(62, label.length * 7 + 20);
+          const totalW = leftW + rightW;
+          const leftCx = leftW / 2 + 1;
+          const rightCx = leftW + (rightW - 1) / 2;
+          const svg = [
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="28" viewBox="0 0 ${totalW} 28" role="img" aria-label="NPM: ${label}">`,
+            `  <rect x="0.5" y="0.5" width="${totalW - 1}" height="27" rx="4" fill="#000000" stroke="#00ff41" stroke-opacity="0.45"/>`,
+            `  <rect x="${leftW}" y="1" width="${rightW - 1}" height="26" rx="3" fill="#00ff41"/>`,
+            `  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">`,
+            `    <text x="${leftCx}" y="14.5" fill="#f5f5f5">NPM</text>`,
+            `    <text x="${rightCx}" y="14.5" fill="#000000">${label}</text>`,
+            `  </g>`,
+            `</svg>`,
+            ""
+          ].join("\n");
+          fs.writeFileSync("images/npm-badge.svg", svg, "utf8");
+          EOF
+
+      - name: Commit updated npm badge and version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json images/npm-badge.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): sync npm badge for ${TAG_NAME}"
+            git push origin HEAD:main
+          fi
+
+      - name: Verify package tarball
+        run: npm pack --dry-run
+
+      - name: Publish to npm with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

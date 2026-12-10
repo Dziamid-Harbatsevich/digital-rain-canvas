@@ -1,0 +1,52 @@
+{
+  "name": "digital-rain-canvas",
+  "version": "1.0.0",
+  "description": "High-DPI interactive digital rain engine built with zero-dependency ES modules and HTML5 Canvas.",
+  "type": "module",
+  "main": "./js/engine.js",
+  "types": "./js/engine.d.ts",
+  "exports": {
+    ".": {
+      "types": "./js/engine.d.ts",
+      "import": "./js/engine.js"
+    },
+    "./config": {
+      "types": "./js/config.d.ts",
+      "import": "./js/config.js"
+    }
+  },
+  "files": [
+    "js/engine.js",
+    "js/engine.d.ts",
+    "js/config.js",
+    "js/config.d.ts",
+    "js/cell.js",
+    "js/simulation.js",
+    "js/renderer.js",
+    "js/pointer.js",
+    "js/power.js",
+    "js/snapshot.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "digital-rain",
+    "code-rain",
+    "canvas",
+    "animation",
+    "vanilla-js",
+    "zero-dependencies",
+    "typescript"
+  ],
+  "author": "Dziamid Harbatsevich",
+  "license": "MIT",
+  "homepage": "https://dziamid-harbatsevich.github.io/digital-rain-canvas",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dziamid-harbatsevich/digital-rain-canvas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dziamid-harbatsevich/digital-rain-canvas/issues"
+  }
+}
