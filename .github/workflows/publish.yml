@@ -17,7 +17,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: main
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -38,7 +37,7 @@ jobs:
           const ver = process.env.TAG_NAME.replace(/^v/, "");
           const label = `V${ver}`;
           const leftW = 46;
-          const rightW = Math.max(62, label.length * 7 + 20);
+          const rightW = Math.max(62, Math.ceil(label.length * 6.8) + 24);
           const totalW = leftW + rightW;
           const leftCx = leftW / 2 + 1;
           const rightCx = leftW + (rightW - 1) / 2;
@@ -72,7 +71,7 @@ jobs:
       - name: Verify package tarball
         run: npm pack --dry-run
 
-      - name: Publish to npm with provenance
-        run: npm publish --provenance --access public
+      - name: Stage release on npm with provenance
+        run: npm stage publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

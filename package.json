@@ -30,6 +30,9 @@
     "README.md"
   ],
   "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "keywords": [
     "digital-rain",
     "code-rain",
@@ -44,9 +47,9 @@
   "homepage": "https://dziamid-harbatsevich.github.io/digital-rain-canvas",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dziamid-harbatsevich/digital-rain-canvas.git"
+    "url": "git+https://github.com/Dziamid-Harbatsevich/digital-rain-canvas.git"
   },
   "bugs": {
-    "url": "https://github.com/dziamid-harbatsevich/digital-rain-canvas/issues"
+    "url": "https://github.com/Dziamid-Harbatsevich/digital-rain-canvas/issues"
   }
 }
