@@ -1,3 +1,5 @@
+import { CONFIG } from './config.js';
+
 export function createPointerController(
   canvas,
   getViewportSize,
@@ -28,6 +30,22 @@ export function createPointerController(
     };
   }
 
+  function triggerRipple(x, y) {
+    const { width, height } = getViewportSize();
+    const rx = Number.isFinite(x) ? x : width / 2;
+    const ry = Number.isFinite(y) ? y : height / 2;
+
+    ripples.push({
+      x: rx,
+      y: ry,
+      radius: 0,
+      maxRadius: Math.max(width, height) * 0.45,
+      speed: cfg.rippleSpeed,
+      strength: 1
+    });
+    if (ripples.length > 8) ripples.shift();
+  }
+
   pointerTarget.addEventListener(
     'pointerdown',
     (e) => {
@@ -46,17 +64,7 @@ export function createPointerController(
       pointer.isDown = true;
       pointer.isActive = true;
       onCanvasInteract?.();
-
-      const { width, height } = getViewportSize();
-      ripples.push({
-        x,
-        y,
-        radius: 0,
-        maxRadius: Math.max(width, height) * 0.45,
-        speed: cfg.rippleSpeed,
-        strength: 1
-      });
-      if (ripples.length > 8) ripples.shift();
+      triggerRipple(x, y);
     },
     { passive: true, signal }
   );
@@ -142,6 +150,7 @@ export function createPointerController(
     get ripples() {
       return ripples;
     },
+    triggerRipple,
     updateRipples,
     reset
   };
