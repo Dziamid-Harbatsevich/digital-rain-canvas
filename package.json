@@ -1,6 +1,6 @@
 {
   "name": "digital-rain-canvas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "High-DPI interactive digital rain engine built with zero-dependency ES modules and HTML5 Canvas.",
   "type": "module",
   "main": "./js/engine.js",
