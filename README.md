@@ -122,6 +122,167 @@ Import `createDigitalRain` directly from `./js/engine.js` via native ES modules:
 </script>
 ```
 
+### 4. Framework Integrations (React, Vue 3, Svelte)
+
+#### React (TypeScript / JSX)
+
+```tsx
+import { useEffect, useRef } from 'react';
+import { createDigitalRain, type BuiltInThemeName, type DigitalRainEngine } from 'digital-rain-canvas';
+
+interface DigitalRainProps {
+  theme?: BuiltInThemeName;
+  speed?: number;
+  density?: number;
+  paused?: boolean;
+  transparent?: boolean;
+  className?: string;
+}
+
+export function DigitalRain({
+  theme = 'Classic',
+  speed = 5.4,
+  density = 14,
+  paused = false,
+  transparent = false,
+  className = '',
+}: DigitalRainProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<DigitalRainEngine | null>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+
+    const engine = createDigitalRain(canvasRef.current, {
+      theme,
+      speed,
+      density,
+      paused,
+      transparent,
+    });
+    engineRef.current = engine;
+
+    return () => {
+      engine.destroy();
+      engineRef.current = null;
+    };
+  }, [transparent]);
+
+  useEffect(() => {
+    engineRef.current?.setTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    engineRef.current?.setSpeed(speed);
+  }, [speed]);
+
+  useEffect(() => {
+    engineRef.current?.setDensity(density);
+  }, [density]);
+
+  useEffect(() => {
+    engineRef.current?.setPaused(paused);
+  }, [paused]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className={className}
+      style={{ width: '100%', height: '100%', display: 'block' }}
+    />
+  );
+}
+```
+
+#### Vue 3 (`<script setup>` + TypeScript)
+
+```vue
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { createDigitalRain, type BuiltInThemeName, type DigitalRainEngine } from 'digital-rain-canvas';
+
+const props = withDefaults(
+  defineProps<{
+    theme?: BuiltInThemeName;
+    speed?: number;
+    density?: number;
+    paused?: boolean;
+    transparent?: boolean;
+  }>(),
+  {
+    theme: 'Classic',
+    speed: 5.4,
+    density: 14,
+    paused: false,
+    transparent: false,
+  }
+);
+
+const canvasRef = ref<HTMLCanvasElement | null>(null);
+let engine: DigitalRainEngine | null = null;
+
+onMounted(() => {
+  if (!canvasRef.value) return;
+
+  engine = createDigitalRain(canvasRef.value, {
+    theme: props.theme,
+    speed: props.speed,
+    density: props.density,
+    paused: props.paused,
+    transparent: props.transparent,
+  });
+});
+
+watch(() => props.theme, (next) => engine?.setTheme(next));
+watch(() => props.speed, (next) => engine?.setSpeed(next));
+watch(() => props.density, (next) => engine?.setDensity(next));
+watch(() => props.paused, (next) => engine?.setPaused(next));
+
+onUnmounted(() => {
+  engine?.destroy();
+  engine = null;
+});
+</script>
+
+<template>
+  <canvas ref="canvasRef" style="width: 100%; height: 100%; display: block;" />
+</template>
+```
+
+#### Svelte
+
+```svelte
+<script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
+  import { createDigitalRain, type BuiltInThemeName, type DigitalRainEngine } from 'digital-rain-canvas';
+
+  export let theme: BuiltInThemeName = 'Classic';
+  export let speed = 5.4;
+  export let density = 14;
+  export let paused = false;
+  export let transparent = false;
+
+  let canvas: HTMLCanvasElement;
+  let engine: DigitalRainEngine | null = null;
+
+  onMount(() => {
+    engine = createDigitalRain(canvas, { theme, speed, density, paused, transparent });
+  });
+
+  $: engine?.setTheme(theme);
+  $: engine?.setSpeed(speed);
+  $: engine?.setDensity(density);
+  $: engine?.setPaused(paused);
+
+  onDestroy(() => {
+    engine?.destroy();
+    engine = null;
+  });
+</script>
+
+<canvas bind:this={canvas} style="width: 100%; height: 100%; display: block;" />
+```
+
 ---
 
 ## 🧩 Headless API Reference
@@ -146,6 +307,8 @@ Creates and starts a digital rain simulation instance bound to `canvas`, returni
 | `config` | `Partial<RainConfig>` | `{}` | Per-instance simulation physics and character set overrides (see `RainConfig` below). |
 | `onStats` | `(stats: RainStats) => void` | `undefined` | Callback invoked every `0.5s` with `{ fps, frameTimeMs, cellCount }`. |
 | `onPauseChange` | `(isPaused: boolean) => void` | `undefined` | Callback invoked whenever `setPaused()` or `togglePause()` changes the paused state. |
+| `transparent` | `boolean` | `false` | Enables an alpha-transparent 2D canvas context (`clearRect` per frame) so the rain can layer over videos, images, or CSS gradients. |
+| `onThemeChange` | `(theme: RainTheme) => void` | `undefined` | Callback invoked whenever `setTheme()` switches the active color palette. |
 
 #### `RainConfig` Overrides (`options.config`)
 
@@ -156,7 +319,8 @@ Creates and starts a digital rain simulation instance bound to `canvas`, returni
 | `speedRange` | `number` | `0.9` | Random speed spread added to `minColSpeed` (default max = `1.45x`). |
 | `rippleSpeed` | `number` | `140` | Expansion speed of click/tap shockwave rings in CSS pixels per second. |
 | `minVisibleAlpha` | `number` | `0.015` | Minimum cell alpha threshold below which glyphs are skipped during rendering. |
-| `chars` | `string` | Katakana + Alphanumeric | Character pool string sampled for falling glyphs and mutations. |
+| `chars` | `CharsetInput` | `CHARSETS.katakana` | Built-in preset name (`'katakana'`, `'binary'`, `'hex'`, `'symbols'`) or any custom glyph string. |
+| `fontFamily` | `string` | `DEFAULT_FONT_FAMILY` | CSS font-family stack rendered into the offscreen glyph sprite atlas. |
 
 #### `DigitalRainEngine` Methods
 
@@ -170,7 +334,9 @@ Creates and starts a digital rain simulation instance bound to `canvas`, returni
 | `togglePause` | `() => boolean` | Toggles playback and returns the new `paused` boolean. |
 | `reset` | `() => void` | Unpauses playback, clears active ripples, centers pointer coordinates, and re-initializes all columns. |
 | `snapshot` | `() => void` | Renders a fresh frame and downloads a centered `1200×630` PNG (`og-preview.png`). |
-| `getState` | `() => RainState` | Returns `{ theme, speed, density, paused, visible, cellCount }`. |
+| `setChars` | `(nextChars: CharsetInput) => void` | Switches the active glyph pool (`'katakana'`, `'binary'`, `'hex'`, `'symbols'`, or custom string) at runtime, remapping cell indices safely. |
+| `triggerRipple` | `(x?: number, y?: number) => void` | Detonates a shockwave ripple at CSS coordinates `(x, y)`, defaulting to the canvas center when omitted. |
+| `getState` | `() => RainState` | Returns `{ theme, speed, density, chars, transparent, paused, visible, cellCount }`. |
 | `destroy` | `() => void` | Aborts the internal `AbortController`, canceling `requestAnimationFrame`, disconnecting observers, and removing all event listeners. |
 
 #### Subpath Export: `digital-rain-canvas/config`
@@ -178,7 +344,14 @@ Creates and starts a digital rain simulation instance bound to `canvas`, returni
 Import built-in presets, themes, and default physics constants directly from `digital-rain-canvas/config` (or `./js/config.js`):
 
 ```javascript
-import { CONFIG, THEMES, SPEED_PRESETS, DENSITY_PRESETS } from 'digital-rain-canvas/config';
+import {
+  CONFIG,
+  THEMES,
+  SPEED_PRESETS,
+  DENSITY_PRESETS,
+  CHARSETS,
+  DEFAULT_FONT_FAMILY
+} from 'digital-rain-canvas/config';
 ```
 
 | Export | Type | Description |
@@ -187,6 +360,8 @@ import { CONFIG, THEMES, SPEED_PRESETS, DENSITY_PRESETS } from 'digital-rain-can
 | `THEMES` | `RainTheme[]` | Built-in color palettes (`Classic`, `Cyber`, `Amber`, `Crimson`), each defining `name`, `trail`, `head`, and `hover` `[r, g, b]` tuples. |
 | `SPEED_PRESETS` | `Array<{ label: string, value: number }>` | Built-in speed presets (`1x` = `5.4`, `1.5x` = `8.1`, `2x` = `10.8`, `0.5x` = `2.7`). |
 | `DENSITY_PRESETS` | `Array<{ label: string, size: number }>` | Built-in cell size presets (`Normal (14px)`, `Dense (12px)`, `Ultra (10px)`, `Large (18px)`, `XLarge (22px)`). |
+| `CHARSETS` | `Record<CharsetName, string>` | Built-in character set presets (`katakana`, `binary`, `hex`, and `symbols`). |
+| `DEFAULT_FONT_FAMILY` | `string` | Default monospace + CJK fallback font stack used when `config.fontFamily` is not overridden. |
 
 ---
 
