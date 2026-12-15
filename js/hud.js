@@ -69,16 +69,19 @@ export function initHud({ engine, signal, onDisable }) {
 
   let prefs = loadHudPrefs();
 
+  const requiresGridReset = () => {
+    const defaults = getDefaultPrefs();
+    return (
+      prefs.densityIndex % DENSITY_PRESETS.length !== defaults.densityIndex ||
+      prefs.themeIndex % THEMES.length !== defaults.themeIndex
+    );
+  };
+
   const isDefaultState = () => {
     const defaults = getDefaultPrefs();
-    const currentSpeed = prefs.speedIndex % SPEED_PRESETS.length;
-    const currentDensity = prefs.densityIndex % DENSITY_PRESETS.length;
-    const currentTheme = prefs.themeIndex % THEMES.length;
-
     return (
-      currentSpeed === defaults.speedIndex &&
-      currentDensity === defaults.densityIndex &&
-      currentTheme === defaults.themeIndex &&
+      !requiresGridReset() &&
+      prefs.speedIndex % SPEED_PRESETS.length === defaults.speedIndex &&
       prefs.showStats === defaults.showStats &&
       !engine.getState().paused
     );
@@ -130,8 +133,6 @@ export function initHud({ engine, signal, onDisable }) {
 
   applyAllPrefs();
   syncPlaybackUi(engine.getState().paused);
-
-  window.addEventListener('resize', syncDefaultsBtn, { passive: true, signal });
 
   // --- Panel Open / Close ---
   const closeAllPanels = ({ focusCanvas = false } = {}) => {
@@ -252,10 +253,17 @@ export function initHud({ engine, signal, onDisable }) {
     () => {
       if (isDefaultState()) return;
 
+      const shouldResetRain = requiresGridReset();
       clearHudPrefs();
       prefs = getDefaultPrefs();
       applyAllPrefs();
-      engine.reset();
+
+      if (shouldResetRain) {
+        engine.reset();
+      } else {
+        engine.setPaused(false);
+      }
+
       syncPlaybackUi(false);
     },
     { signal }
@@ -269,6 +277,8 @@ export function initHud({ engine, signal, onDisable }) {
     },
     { signal }
   );
+
+  window.addEventListener('resize', syncDefaultsBtn, { passive: true, signal });
 
   // --- Keyboard Shortcuts ---
   window.addEventListener(
