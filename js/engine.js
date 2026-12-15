@@ -1,4 +1,4 @@
-import { CONFIG, THEMES } from './config.js';
+import { CONFIG, THEMES, resolveCharset } from './config.js';
 import { createSimulation } from './simulation.js';
 import { createRenderer } from './renderer.js';
 import { createPointerController } from './pointer.js';
@@ -10,7 +10,8 @@ export function createDigitalRain(canvas, options = {}) {
     throw new TypeError('createDigitalRain requires a valid HTMLCanvasElement.');
   }
 
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const transparent = Boolean(options.transparent);
+  const ctx = canvas.getContext('2d', { alpha: transparent });
   if (!ctx) {
     throw new Error('2D canvas context unavailable.');
   }
@@ -31,10 +32,11 @@ export function createDigitalRain(canvas, options = {}) {
 
   const container = canvas.parentElement || document.documentElement;
   const instanceConfig = { ...CONFIG, ...options.config };
+  instanceConfig.chars = resolveCharset(options.config?.chars);
   const backgroundColor = options.backgroundColor ?? '#000000';
 
   const sim = createSimulation(container, canvas, ctx, density, instanceConfig);
-  const draw = createRenderer(ctx, instanceConfig, backgroundColor);
+  const draw = createRenderer(ctx, instanceConfig, backgroundColor, transparent);
 
   const handleResize = (force = false) => {
     const dpr = power.getEffectiveDpr();
@@ -154,7 +156,11 @@ export function createDigitalRain(canvas, options = {}) {
 
   return {
     setTheme(nextTheme) {
-      theme = resolveTheme(nextTheme);
+      const resolved = resolveTheme(nextTheme);
+      if (resolved !== theme) {
+        theme = resolved;
+        options.onThemeChange?.(theme);
+      }
     },
     setSpeed(nextSpeed) {
       if (Number.isFinite(nextSpeed) && nextSpeed >= 0) {
@@ -167,6 +173,16 @@ export function createDigitalRain(canvas, options = {}) {
         sim.setFontSize(density);
         handleResize(true);
       }
+    },
+    setChars(nextChars) {
+      const resolved = resolveCharset(nextChars);
+      if (resolved && resolved !== instanceConfig.chars) {
+        instanceConfig.chars = resolved;
+        sim.remapChars();
+      }
+    },
+    triggerRipple(x, y) {
+      pointerCtrl?.triggerRipple(x, y);
     },
     setBackgroundColor(nextColor) {
       draw.setBackgroundColor(nextColor);
@@ -203,6 +219,8 @@ export function createDigitalRain(canvas, options = {}) {
         theme: theme.name,
         speed,
         density,
+        chars: instanceConfig.chars,
+        transparent,
         paused: manualPaused,
         visible: isIntersecting && !document.hidden,
         cellCount: sim.cellCount

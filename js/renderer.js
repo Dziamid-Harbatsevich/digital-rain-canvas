@@ -1,6 +1,11 @@
-import { CONFIG } from './config.js';
+import { CONFIG, DEFAULT_FONT_FAMILY } from './config.js';
 
-export function createRenderer(ctx, cfg = CONFIG, backgroundColor = '#000000') {
+export function createRenderer(
+  ctx,
+  cfg = CONFIG,
+  backgroundColor = '#000000',
+  transparent = false
+) {
   let atlasCanvas = null;
   let atlasCtx = null;
   let cachedKey = '';
@@ -8,7 +13,8 @@ export function createRenderer(ctx, cfg = CONFIG, backgroundColor = '#000000') {
   let bgColor = backgroundColor;
 
   function ensureAtlas(fontSize, dpr, theme) {
-    const key = `${fontSize}|${dpr}|${theme.name}|${cfg.chars}`;
+    const fontFamily = cfg.fontFamily || DEFAULT_FONT_FAMILY;
+    const key = `${fontSize}|${dpr}|${theme.name}|${cfg.chars}|${fontFamily}`;
     if (key === cachedKey && atlasCanvas) return;
 
     cachedKey = key;
@@ -26,7 +32,7 @@ export function createRenderer(ctx, cfg = CONFIG, backgroundColor = '#000000') {
 
     atlasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     atlasCtx.clearRect(0, 0, charCount * logicalSlot, 3 * logicalSlot);
-    atlasCtx.font = `bold ${fontSize}px ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace`;
+    atlasCtx.font = `bold ${fontSize}px ${fontFamily}`;
     atlasCtx.textBaseline = 'middle';
     atlasCtx.textAlign = 'center';
 
@@ -70,8 +76,12 @@ export function createRenderer(ctx, cfg = CONFIG, backgroundColor = '#000000') {
     const hasRipples = ripples.length > 0;
 
     ctx.globalAlpha = 1;
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, width, height);
+    if (transparent) {
+      ctx.clearRect(0, 0, width, height);
+    } else {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, width, height);
+    }
 
     for (let c = 0; c < columns; c++) {
       const colOffset = c * rows;
