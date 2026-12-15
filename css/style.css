@@ -304,12 +304,22 @@ footer {
   padding: 0.25rem 0.65rem;
   font: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .hud-panel button:hover {
   background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hud-panel button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hud-panel button:disabled:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .hud-panel > button[data-close-panel] {

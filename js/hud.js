@@ -69,6 +69,27 @@ export function initHud({ engine, signal, onDisable }) {
 
   let prefs = loadHudPrefs();
 
+  const isDefaultState = () => {
+    const defaults = getDefaultPrefs();
+    const currentSpeed = prefs.speedIndex % SPEED_PRESETS.length;
+    const currentDensity = prefs.densityIndex % DENSITY_PRESETS.length;
+    const currentTheme = prefs.themeIndex % THEMES.length;
+
+    return (
+      currentSpeed === defaults.speedIndex &&
+      currentDensity === defaults.densityIndex &&
+      currentTheme === defaults.themeIndex &&
+      prefs.showStats === defaults.showStats &&
+      !engine.getState().paused
+    );
+  };
+
+  const syncDefaultsBtn = () => {
+    if (btnDefaults) {
+      btnDefaults.disabled = isDefaultState();
+    }
+  };
+
   const applyAllPrefs = () => {
     const speedPreset = SPEED_PRESETS[prefs.speedIndex % SPEED_PRESETS.length];
     const densityPreset = DENSITY_PRESETS[prefs.densityIndex % DENSITY_PRESETS.length];
@@ -95,6 +116,8 @@ export function initHud({ engine, signal, onDisable }) {
       btnStats.textContent = prefs.showStats ? 'On' : 'Off';
       btnStats.setAttribute('aria-pressed', String(prefs.showStats));
     }
+
+    syncDefaultsBtn();
   };
 
   const syncPlaybackUi = (isPaused) => {
@@ -102,10 +125,13 @@ export function initHud({ engine, signal, onDisable }) {
       btnPause.textContent = isPaused ? 'Resume' : 'Pause';
       btnPause.setAttribute('aria-pressed', String(isPaused));
     }
+    syncDefaultsBtn();
   };
 
   applyAllPrefs();
   syncPlaybackUi(engine.getState().paused);
+
+  window.addEventListener('resize', syncDefaultsBtn, { passive: true, signal });
 
   // --- Panel Open / Close ---
   const closeAllPanels = ({ focusCanvas = false } = {}) => {
@@ -224,6 +250,8 @@ export function initHud({ engine, signal, onDisable }) {
   btnDefaults?.addEventListener(
     'click',
     () => {
+      if (isDefaultState()) return;
+
       clearHudPrefs();
       prefs = getDefaultPrefs();
       applyAllPrefs();
