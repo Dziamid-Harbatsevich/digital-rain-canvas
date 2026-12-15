@@ -56,6 +56,14 @@ export function createGridState(cols, rows, prevState = null, cfg = CONFIG) {
       isHead[idx] = asHead ? 1 : 0;
     },
 
+    remapChars() {
+      const charCount = cfg.chars.length;
+      if (charCount <= 0) return;
+      for (let i = 0; i < charIndices.length; i++) {
+        charIndices[i] = charIndices[i] % charCount;
+      }
+    },
+
     updateColumn(col, dt, activeHeadRow) {
       const offset = col * rows;
       const fadeStep = cfg.fadeSpeed * dt;

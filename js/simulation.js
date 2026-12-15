@@ -77,6 +77,10 @@ export function createSimulation(main, canvas, ctx, initialFontSize, cfg = CONFI
     }
   }
 
+  function remapChars() {
+    gridState?.remapChars();
+  }
+
   return {
     getViewportSize() { return { width, height }; },
     get cellCount() { return columns * rows; },
@@ -84,6 +88,7 @@ export function createSimulation(main, canvas, ctx, initialFontSize, cfg = CONFI
     resize,
     init,
     update,
+    remapChars,
     getRenderProps() {
       return {
         width,
